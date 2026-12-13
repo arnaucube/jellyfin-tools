@@ -200,18 +200,14 @@ func (c *JellystatClient) itemHistory(ctx context.Context, id string, start, end
 }
 
 // FormatWatched groups comma-separated titles without disclosing account identities.
-func FormatWatched(start, end time.Time, monthly bool, titles []WatchedTitle, labels Labels) string {
+func FormatWatched(titles []WatchedTitle, labels Labels) string {
 	seasonPrefix := ""
 	for _, initial := range strings.TrimSpace(labels.Season) {
 		seasonPrefix = string(initial)
 		break
 	}
-	period := start.Format("2006-01-02") + " - " + end.Format("2006-01-02")
-	if monthly {
-		period = start.Format("2006-01")
-	}
 	var out strings.Builder
-	fmt.Fprintf(&out, "%s %s:\n", period, labels.WatchedUpdate)
+	fmt.Fprintln(&out, labels.WatchedUpdate)
 	if len(titles) == 0 {
 		return out.String() + "\n" + labels.NoWatchedItems
 	}

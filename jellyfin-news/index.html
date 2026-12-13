@@ -50,6 +50,7 @@
   <div class="controls">
     <button id="added">Newly added in selected period</button>
     <button id="watched">{{WATCHED_BUTTON}}</button>
+    <button id="upcoming">Upcoming shows · next 7 days</button>
     <button id="posters">🖼 Generate poster image</button>
   </div>
 
@@ -128,6 +129,7 @@
     }
     document.querySelector('#added').addEventListener('click', () => generateReport(false));
     document.querySelector('#watched').addEventListener('click', () => generateReport(true));
+    document.querySelector('#upcoming').addEventListener('click', () => loadReport('/api/upcoming'));
 
     // Missing artwork keeps its place in the collage with a labelled placeholder.
     function loadPoster(url) {

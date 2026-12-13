@@ -40,7 +40,7 @@ type Labels struct {
 
 func DefaultLabels() Labels {
 	return Labels{
-		WatchedUpdate:  "jellyfin watched recap",
+		WatchedUpdate:  "📺 jellyfin watched recap",
 		NoWatchedItems: "No movies or shows watched in this period.",
 		Users:          "users",
 		WatchedButton:  "Watched in selected period",

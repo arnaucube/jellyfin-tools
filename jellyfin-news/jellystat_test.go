@@ -64,8 +64,8 @@ func TestJellystatHistoryRepeatsPaginationAndTypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := FormatWatched(start, end, true, titles, DefaultLabels())
-	want := "2026-08 jellyfin watched recap:\n\nMovies: movie (2 users)\n\nShows: show"
+	got := FormatWatched(titles, DefaultLabels())
+	want := "📺 jellyfin watched recap\n\nMovies: movie (2 users)\n\nShows: show"
 	if got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
@@ -99,18 +99,17 @@ func TestJellystatFailures(t *testing.T) {
 
 func TestWatchedTranslations(t *testing.T) {
 	labels := DefaultLabels()
-	labels.WatchedUpdate = "Vistos"
+	labels.WatchedUpdate = "👀 Vistos"
 	labels.Users = "usuarios"
 	labels.Movies = "Películas"
 	labels.NoWatchedItems = "Nada"
-	now := time.Now()
-	got := FormatWatched(now, now, false, []WatchedTitle{{Name: "Example", Type: "Movie", Users: 2}}, labels)
-	for _, text := range []string{"Vistos:", "Películas:", "2 usuarios"} {
+	got := FormatWatched([]WatchedTitle{{Name: "Example", Type: "Movie", Users: 2}}, labels)
+	for _, text := range []string{"👀 Vistos\n", "Películas:", "2 usuarios"} {
 		if !strings.Contains(got, text) {
 			t.Fatal(got)
 		}
 	}
-	if got := FormatWatched(now, now, false, nil, labels); !strings.HasSuffix(got, "\n\nNada") {
+	if got := FormatWatched(nil, labels); !strings.HasSuffix(got, "\n\nNada") {
 		t.Fatal(got)
 	}
 }
@@ -154,15 +153,14 @@ func TestJellystatMissingGroupedHistory(t *testing.T) {
 }
 
 func TestWatchedTitlesInline(t *testing.T) {
-	start := time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC)
 	titles := []WatchedTitle{
 		{Name: "Severance", Type: "Series", Users: 2},
 		{Name: "Dune", Type: "Movie", Users: 3},
 		{Name: "Arrival", Type: "Movie", Users: 1},
 		{Name: "Andor", Type: "Series", Users: 1},
 	}
-	got := FormatWatched(start, start.AddDate(0, 1, 0), true, titles, DefaultLabels())
-	want := "2026-08 jellyfin watched recap:\n\nMovies: Arrival, Dune (3 users)\n\nShows: Andor, Severance (2 users)"
+	got := FormatWatched(titles, DefaultLabels())
+	want := "📺 jellyfin watched recap\n\nMovies: Arrival, Dune (3 users)\n\nShows: Andor, Severance (2 users)"
 	if got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
@@ -217,8 +215,8 @@ func TestWatchedSeasonsInSelectedPeriod(t *testing.T) {
 			labels := DefaultLabels()
 			labels.Season = "Temporada"
 			labels.Specials = "Especiales"
-			got := FormatWatched(start, end, true, titles, labels)
-			want := "2026-08 jellyfin watched recap:\n\nShows: Example (Especiales, T1, T2) (2 users)"
+			got := FormatWatched(titles, labels)
+			want := "📺 jellyfin watched recap\n\nShows: Example (Especiales, T1, T2) (2 users)"
 			if got != want {
 				t.Fatalf("got %q, want %q", got, want)
 			}
@@ -236,10 +234,9 @@ func TestWatchedSeasonInitial(t *testing.T) {
 		t.Run(tc.season, func(t *testing.T) {
 			labels := DefaultLabels()
 			labels.Season = tc.season
-			start := time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC)
 			titles := []WatchedTitle{{Name: "Example", Type: "Series", Seasons: []int{3}}}
-			got := FormatWatched(start, start.AddDate(0, 1, 0), true, titles, labels)
-			want := "2026-08 jellyfin watched recap:\n\nShows: Example (" + tc.want + ")"
+			got := FormatWatched(titles, labels)
+			want := "📺 jellyfin watched recap\n\nShows: Example (" + tc.want + ")"
 			if got != want {
 				t.Fatalf("got %q, want %q", got, want)
 			}

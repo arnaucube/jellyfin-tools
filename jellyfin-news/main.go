@@ -30,6 +30,7 @@ type app struct {
 	weekStart weekStart
 	jellystat watchedSource
 	jellyfin  itemSource
+	sonarr    *sonarrClient
 	location  *time.Location
 	labels    Labels
 	now       func() time.Time
@@ -53,6 +54,12 @@ func main() {
 	}
 
 	application := &app{weekStart: week, jellyfin: client, location: location, labels: loadLabels(), now: time.Now}
+	if baseURL := env("SONARR_URL", ""); baseURL != "" {
+		application.sonarr, err = newSonarr(baseURL, env("SONARR_API_KEY", ""))
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 	if baseURL := os.Getenv("JELLYSTAT_URL"); strings.TrimSpace(baseURL) != "" {
 		application.jellystat, err = NewJellystat(baseURL, os.Getenv("JELLYSTAT_API_KEY"))
 		if err != nil {
@@ -80,6 +87,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /api/week", a.week)
 	mux.HandleFunc("GET /api/month", a.month)
 	mux.HandleFunc("GET /api/watched", a.watched)
+	mux.HandleFunc("GET /api/upcoming", a.upcoming)
 	mux.HandleFunc("GET /api/posters", a.posters)
 	mux.HandleFunc("POST /api/posters", a.posters)
 	mux.HandleFunc("GET /api/poster/{id}", a.poster)
@@ -264,5 +272,5 @@ func (a *app) watched(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not query Jellystat. Check the server logs.", http.StatusBadGateway)
 		return
 	}
-	writeText(w, FormatWatched(start, end, period == "month", titles, a.labels))
+	writeText(w, FormatWatched(titles, a.labels))
 }

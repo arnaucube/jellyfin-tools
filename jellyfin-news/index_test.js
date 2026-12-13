@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 // Exercise the page's actual handlers against a minimal DOM and fetch stub.
 function page(options = {}) {
-  const ids = ['period', 'week-controls', 'month-controls', 'week-offset', 'month-offset', 'added', 'watched', 'posters', 'collage', 'collage-preview', 'collage-download', 'copy', 'output', 'status', 'extra-titles'];
+  const ids = ['period', 'week-controls', 'month-controls', 'week-offset', 'month-offset', 'added', 'watched', 'upcoming', 'posters', 'collage', 'collage-preview', 'collage-download', 'copy', 'output', 'status', 'extra-titles'];
   const elements = Object.fromEntries(ids.map(id => [id, {
     value: id === 'period' ? 'current-week' : id === 'extra-titles' ? '' : '-1',
     events: {}, valid: true,
@@ -51,6 +51,16 @@ function page(options = {}) {
   });
   return { elements, requests, requestOptions, revoked, drawn, textPositions, canvas };
 }
+
+test('upcoming loads the report independently of the selected period and offset', async () => {
+  const { elements, requests } = page();
+  elements.period.value = 'month';
+  elements['month-offset'].valid = false;
+  await elements.upcoming.events.click();
+  assert.deepEqual(requests, ['/api/upcoming']);
+  assert.equal(elements.output.value, 'recap');
+  assert.equal(elements.upcoming.disabled, false);
+});
 
 test('period selection fetches nothing and watched can run first for every period', () => {
   for (const period of ['current-week', 'week', 'month']) {
